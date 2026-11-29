@@ -64,4 +64,33 @@
         <item>Energy</item>
         <item>Other</item>
     </string-array>
+    <string name="nav_feed">Feed</string>
+    <string name="nav_search">Search</string>
+    <string name="search_projects">Search projects</string>
+    <string name="search_keyword_hint">Search by title or description</string>
+    <string name="search_field_label">Field</string>
+    <string name="any_field">Any field</string>
+    <string name="search_date_label">Date</string>
+    <string name="clear_filters">Clear filters</string>
+    <string name="no_matching_projects">No matching projects</string>
+    <string-array name="search_dates">
+        <item>Any time</item>
+        <item>Last 7 days</item>
+        <item>Last 30 days</item>
+        <item>Last 12 months</item>
+    </string-array>
+
+    <string name="screen_back">Back</string>
+    <string name="chat">Chat</string>
+    <string name="chat_unread_badge">New</string>
+    <string name="unread_chat_messages">New chat messages</string>
+    <string name="chat_preview">%1$s · %2$s</string>
+    <string name="no_chats_yet">No conversations yet</string>
+    <string name="no_messages_yet">No messages yet</string>
+    <string name="message_hint">Type a message</string>
+    <string name="send_message">Send</string>
+    <string name="could_not_open_chat">Could not open the conversation. Try again.</string>
+    <string name="could_not_load_chats">Could not load conversations.</string>
+    <string name="could_not_load_messages">Could not load messages.</string>
+    <string name="could_not_send_message">Could not send your message. Try again.</string>
 </resources>

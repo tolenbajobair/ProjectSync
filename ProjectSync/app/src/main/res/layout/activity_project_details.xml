@@ -101,6 +101,15 @@
                     android:visibility="gone" />
 
                 <Button
+                    android:id="@+id/chatButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/chat"
+                    android:visibility="gone" />
+
+                <Button
                     android:id="@+id/deleteButton"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"

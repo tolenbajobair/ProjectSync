@@ -86,4 +86,6 @@
             android:text="@string/no_projects_yet"
             android:visibility="gone" />
     </FrameLayout>
+
+    <include layout="@layout/project_navigation" />
 </LinearLayout>

@@ -101,4 +101,6 @@
                 android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
+
+    <include layout="@layout/project_navigation" />
 </LinearLayout>

@@ -17,6 +17,7 @@ import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.Query;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -39,6 +40,7 @@ public class ProjectFeed {
     private List<Project> allProjects = new ArrayList<>();
     private Filter filter = Filter.ALL;
     private boolean loaded = false;
+    private ProjectSearch search;
 
     public ProjectFeed(Activity activity) {
         this.activity = activity;
@@ -62,6 +64,7 @@ public class ProjectFeed {
         registration = query.addSnapshotListener((snapshot, error) -> {
             progress.setVisibility(View.GONE);
             if (error != null) {
+                loaded = false;
                 adapter.setProjects(new ArrayList<>());
                 empty.setText(activity.getString(R.string.could_not_load_projects, error.getMessage()));
                 empty.setVisibility(View.VISIBLE);
@@ -70,10 +73,11 @@ public class ProjectFeed {
             List<Project> projects = new ArrayList<>();
             if (snapshot != null) {
                 for (DocumentSnapshot doc : snapshot.getDocuments()) {
-                    Project p = doc.toObject(Project.class);
-                    if (p != null) projects.add(p);
+                    projects.add(Project.fromDocument(doc));
                 }
             }
+            // Firestore sorts numbers and timestamps by type. Sort the converted dates together.
+            projects.sort(Comparator.comparingLong(Project::getCreatedAt).reversed());
             allProjects = projects;
             loaded = true;
             show();
@@ -86,21 +90,30 @@ public class ProjectFeed {
         if (loaded) show();
     }
 
+    public void setSearch(ProjectSearch search) {
+        this.search = search;
+        if (loaded) show();
+    }
+
     private void show() {
         FirebaseUser current = FirebaseAuth.getInstance().getCurrentUser();
         String uid = current == null ? "" : current.getUid();
 
         List<Project> shown = new ArrayList<>();
         for (Project p : allProjects) {
-            if (filter == Filter.ALL
-                    || (filter == Filter.ADOPTED_BY_ME && p.isAdopted() && uid.equals(p.getAdoptedById()))) {
-                shown.add(p);
-            }
+            boolean visibleInFeed = filter == Filter.ALL
+                    || (p.isAdopted() && uid.equals(p.getAdoptedById()));
+            if (visibleInFeed && (search == null || search.matches(p))) shown.add(p);
         }
         adapter.setProjects(shown);
 
-        empty.setText(filter == Filter.ADOPTED_BY_ME
-                ? R.string.no_adopted_projects : R.string.no_projects_yet);
+        int emptyMessage = R.string.no_projects_yet;
+        if (search != null && search.isActive()) {
+            emptyMessage = R.string.no_matching_projects;
+        } else if (filter == Filter.ADOPTED_BY_ME) {
+            emptyMessage = R.string.no_adopted_projects;
+        }
+        empty.setText(emptyMessage);
         empty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
     }
 

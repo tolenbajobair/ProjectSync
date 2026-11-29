@@ -1,6 +1,8 @@
 package com.example.projectsync;
 
+import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentId;
+import com.google.firebase.firestore.DocumentSnapshot;
 
 /** One project, stored as a document in the Firestore collection "projects". */
 public class Project {
@@ -32,6 +34,26 @@ public class Project {
         this.authorName = authorName;
         this.createdAt = createdAt;
         this.adopted = adopted;
+    }
+
+    static Project fromDocument(DocumentSnapshot document) {
+        // Earlier Flutter documents used a Firestore Timestamp. Java submissions use milliseconds.
+        Object storedDate = document.get("createdAt");
+        long createdAt = 0;
+        if (storedDate instanceof Timestamp) {
+            createdAt = ((Timestamp) storedDate).toDate().getTime();
+        } else if (storedDate instanceof Number) {
+            createdAt = ((Number) storedDate).longValue();
+        }
+
+        Project project = new Project(document.getString("title"), document.getString("desc"),
+                document.getString("field"), document.getString("authorId"),
+                document.getString("authorName"), createdAt,
+                Boolean.TRUE.equals(document.getBoolean("adopted")));
+        project.setId(document.getId());
+        project.setAdoptedById(document.getString("adoptedById"));
+        project.setAdoptedByName(document.getString("adoptedByName"));
+        return project;
     }
 
     public String getId() { return id; }

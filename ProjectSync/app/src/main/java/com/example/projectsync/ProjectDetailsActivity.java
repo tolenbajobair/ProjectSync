@@ -1,5 +1,6 @@
 package com.example.projectsync;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.view.View;
@@ -39,7 +40,7 @@ public class ProjectDetailsActivity extends AppCompatActivity {
     private View content;
     private ProgressBar progress;
     private TextView titleText, fieldText, authorText, dateText, statusText, descText, errorText;
-    private Button deleteButton, adoptButton;
+    private Button deleteButton, adoptButton, chatButton;
 
     private Project project;          // the project currently shown
     private User currentUser;         // logged-in user's profile (name + role), loaded once
@@ -69,6 +70,8 @@ public class ProjectDetailsActivity extends AppCompatActivity {
         errorText = findViewById(R.id.detailsError);
         deleteButton = findViewById(R.id.deleteButton);
         adoptButton = findViewById(R.id.adoptButton);
+        chatButton = findViewById(R.id.chatButton);
+        chatButton.setOnClickListener(v -> openChat());
 
         String projectId = getIntent().getStringExtra(EXTRA_PROJECT_ID);
         if (projectId == null) {
@@ -93,6 +96,7 @@ public class ProjectDetailsActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        chatButton.setEnabled(true);
         if (docRef == null) return;
         // Live listener: if the project changes (e.g. gets adopted later) the screen updates
         registration = docRef.addSnapshotListener((snapshot, error) -> {
@@ -105,8 +109,7 @@ public class ProjectDetailsActivity extends AppCompatActivity {
                 showMessage(getString(R.string.project_not_found));
                 return;
             }
-            Project p = snapshot.toObject(Project.class);
-            if (p != null) bind(p);
+            bind(Project.fromDocument(snapshot));
         });
     }
 
@@ -153,6 +156,8 @@ public class ProjectDetailsActivity extends AppCompatActivity {
 
         // Only companies can adopt; once adopted, only the company that adopted it can undo
         boolean isCompany = currentUser != null && User.ROLE_COMPANY.equals(currentUser.getRole());
+        chatButton.setVisibility(isCompany && !isOwner
+                && project.getAuthorId() != null ? View.VISIBLE : View.GONE);
         boolean adoptedByMe = project.isAdopted() && uid != null && uid.equals(project.getAdoptedById());
         if (isCompany && !project.isAdopted()) {
             adoptButton.setText(R.string.mark_as_adopted);
@@ -164,6 +169,26 @@ public class ProjectDetailsActivity extends AppCompatActivity {
             adoptButton.setVisibility(View.GONE);
         }
         adoptButton.setEnabled(true);
+    }
+
+    private void openChat() {
+        FirebaseUser current = FirebaseAuth.getInstance().getCurrentUser();
+        if (current == null || project == null || currentUser == null
+                || project.getAuthorId() == null || current.getUid().equals(project.getAuthorId())
+                || !User.ROLE_COMPANY.equals(currentUser.getRole())) return;
+
+        chatButton.setEnabled(false);
+        ChatStore.open(project, current.getUid(), currentUser.getName())
+                .addOnSuccessListener(this, threadId -> {
+                    chatButton.setEnabled(true);
+                    Intent intent = new Intent(this, ChatActivity.class);
+                    intent.putExtra(ChatActivity.EXTRA_THREAD_ID, threadId);
+                    startActivity(intent);
+                })
+                .addOnFailureListener(this, error -> {
+                    chatButton.setEnabled(true);
+                    Toast.makeText(this, R.string.could_not_open_chat, Toast.LENGTH_SHORT).show();
+                });
     }
 
     /** Company adopts the project, or undoes its own adoption. */
