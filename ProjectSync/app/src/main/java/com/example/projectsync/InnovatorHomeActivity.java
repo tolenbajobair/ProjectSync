@@ -24,14 +24,8 @@ public class InnovatorHomeActivity extends AppCompatActivity {
 
         ProjectNavigation.bind(this, R.id.nav_feed, true);
 
-        // Logout
-        findViewById(R.id.logoutButton).setOnClickListener(v -> {
-            FirebaseAuth.getInstance().signOut();
-            Intent intent = new Intent(this, LoginActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            finish();
-        });
+        // Logout (also clears the Google account choice)
+        findViewById(R.id.logoutButton).setOnClickListener(v -> GoogleAuth.logout(this));
     }
 
     @Override

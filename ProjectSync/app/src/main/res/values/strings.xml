@@ -20,6 +20,13 @@
     <string name="choose_innovator_or_company">Choose Innovator or Company</string>
     <string name="already_have_an_account_log_in">Already have an account? Log in</string>
 
+    <!-- Google Sign-In -->
+    <string name="or">or</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="one_more_step">One more step</string>
+    <string name="choose_role_hint">Tell us how you\'ll use Project Sync. You only do this once.</string>
+    <string name="continue_label">Continue</string>
+
     <!-- Story 3: Project Submission & Feed -->
     <string name="submit_project">Submit project</string>
     <string name="submit_project_hint">Share your idea so companies can discover it in the feed.</string>

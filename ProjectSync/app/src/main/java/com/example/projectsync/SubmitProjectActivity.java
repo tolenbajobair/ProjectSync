@@ -19,7 +19,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-/** Story 3 – an innovator submits a new project (title, field, description) to Firestore. */
+
 public class SubmitProjectActivity extends AppCompatActivity {
 
     private TextInputLayout titleLayout, fieldLayout, descLayout;

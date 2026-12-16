@@ -30,6 +30,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ChooseRoleActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".InnovatorHomeActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
